@@ -11,6 +11,7 @@ Run from the repo root:
     python utilities/generate_tf_provider_templates.py
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -19,7 +20,7 @@ from pathlib import Path
 PROVIDERS_FILE = Path("config/providers.json")
 SCHEMA_FILE    = Path("config/provider_schemas.json")
 TEMPLATE_DIR   = Path("templates/terraform")
-TF_TIMEOUT     = 600   # seconds — provider downloads can be slow
+TF_TIMEOUT     = int(os.environ.get("TF_TIMEOUT", "600"))   # seconds — provider downloads can be slow
 
 
 # ── Provider helpers ──────────────────────────────────────────────────────────
@@ -205,7 +206,7 @@ def main() -> None:
         print("\n[2/3] Extracting provider schemas…")
         stdout, stderr, rc = _run(
             "terraform providers schema -json | jq .",
-            cwd=tmpdir, timeout=120,
+            cwd=tmpdir, timeout=TF_TIMEOUT,  # was 120: too short for 30+ providers on a loaded host
         )
 
         if rc != 0 or not stdout.strip():
